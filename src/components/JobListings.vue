@@ -1,4 +1,5 @@
 <template>
+  <div>
     <!-- Browse Jobs -->
     <section class="bg-green-50 px-4 py-10">
       <div class="container-xl lg:container m-auto">
@@ -6,7 +7,7 @@
           Browse Jobs
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <job-listing v-for="job in jobs.slice(0, limit || jobs.length)" :job="job" :key="job.title"/>
+            <job-listing v-for="job in state.jobs.slice(0, limit || jobs.length)" :job="job" :key="job.title"/>
         </div>
       </div>
     </section>
@@ -17,13 +18,14 @@
         >View All Jobs</RouterLink
       >
     </section>
+  </div>
 </template>
 
 <script setup>
-    import jobData from "@/jobs.json";
-    import { defineProps, ref } from "vue";
+    import { defineProps, onMounted, reactive } from "vue";
     import JobListing from "./JobListing.vue";
     import { RouterLink } from "vue-router";
+    import axios from 'axios';
 
     defineProps({
         limit:{
@@ -36,8 +38,23 @@
         }
     });
 
-    const jobs = ref(jobData);
+    onMounted(function(){
+      axios.get('http://localhost:8000/jobs')
+      .then((response) => {
+        state.jobs = response.data;
+      })
+      . catch((error) => {
+        console.log("Error fetching jobs: " + error);
+      })
+      .finally(()=>{
+        state.isLoading = false;
+      })
+    });
 
+    const state = reactive({
+      jobs: [],
+      isLoading: true,
+    });
 </script>
 
 <style lang="scss" scoped>
